@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attack Layer 7 - MatzzStresser</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        /* Custom scrollbar dengan tema merah */
+        pre::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        pre::-webkit-scrollbar-thumb {
+            background-color: #dc2626; /* Red-600 */
+            border-radius: 4px;
+        }
+        pre::-webkit-scrollbar-track {
+            background-color: #111827; /* Gray-900 */
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen flex items-center justify-center p-4">
+    <div class="bg-gradient-to-br from-gray-800 to-gray-900 rounded-xl shadow-2xl shadow-red-900/30 p-8 w-full max-w-lg border border-gray-700">
+        
+        <div class="flex items-center justify-center space-x-2 mb-6">
+            <svg class="w-8 h-8 text-red-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
+            </svg>
+            <h1 class="text-3xl font-bold text-center bg-gradient-to-r from-red-400 to-red-500 bg-clip-text text-transparent tracking-wide">
+                MatzzStresser - Layer 7
+            </h1>
+        </div>
+
+        <div class="space-y-4">
+            <div>
+                <label for="target-input" class="block text-sm font-medium text-gray-300 mb-1">Target:</label>
+                <input type="text" id="target-input" placeholder="https://example.com" 
+                       class="w-full px-4 py-2 bg-gray-700 rounded-lg border border-gray-600 focus:outline-none focus:ring-2 focus:ring-red-500 text-gray-200 placeholder-gray-400 transition duration-300 ease-in-out">
+            </div>
+            
+            <div>
+                <label for="time-input" class="block text-sm font-medium text-gray-300 mb-1">Time:</label>
+                <input type="number" id="time-input" placeholder="60" 
+                       class="w-full px-4 py-2 bg-gray-700 rounded-lg border border-gray-600 focus:outline-none focus:ring-2 focus:ring-red-500 text-gray-200 placeholder-gray-400 transition duration-300 ease-in-out">
+            </div>
+
+            <div>
+                <label for="method-input" class="block text-sm font-medium text-gray-300 mb-1">Methods:</label>
+                <select id="method-input"
+                        class="w-full px-4 py-2 bg-gray-700 rounded-lg border border-gray-600 focus:outline-none focus:ring-2 focus:ring-red-500 text-gray-200 transition duration-300 ease-in-out">
+                    <option value="1">H2-MIX</option>
+                    <option value="2">CHAP</option>
+                    <option value="3">BYPASS</option>
+                    <option value="4">FLOOD</option>
+                </select>
+            </div>
+
+            <button id="test-button" 
+                    class="w-full bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white font-bold py-3 px-4 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 focus:ring-offset-gray-800 transition duration-300 ease-in-out transform hover:scale-105 shadow-lg shadow-red-600/40">
+                Send Attack
+            </button>
+        </div>
+
+        <div id="result-area" class="mt-6 hidden">
+            <h2 class="text-lg font-semibold text-red-300 mb-2">Result:</h2>
+            <pre class="bg-gray-900 p-4 rounded-lg overflow-x-auto text-sm text-gray-200 whitespace-pre-wrap leading-relaxed border border-red-700/50 max-h-64"></pre>
+        </div>
+
+        <p id="error-message" class="mt-4 text-center text-red-500 text-sm hidden">
+            Harap isi semua kolom terlebih dahulu.
+        </p>
+    </div>
+
+    <script>
+        document.getElementById('test-button').addEventListener('click', async () => {
+            const target = document.getElementById('target-input').value.trim();
+            const time = document.getElementById('time-input').value.trim();
+            const method = document.getElementById('method-input').value.trim();
+            
+            const resultArea = document.getElementById('result-area');
+            const resultPre = resultArea.querySelector('pre');
+            const errorMessage = document.getElementById('error-message');
+
+            if (!target || !time || !method) {
+                errorMessage.classList.remove('hidden');
+                resultArea.classList.add('hidden');
+                return;
+            } else {
+                errorMessage.classList.add('hidden');
+            }
+
+            resultPre.textContent = 'Memuat...';
+            resultArea.classList.remove('hidden');
+
+            const apiUrl = `/Matzz?target=${encodeURIComponent(target)}&port=443&time=${encodeURIComponent(time)}&methods=${encodeURIComponent(method)}`; 
+
+            try {
+                const response = await fetch(apiUrl);
+                const data = await response.json();
+                const formattedJson = JSON.stringify(data, null, 2);
+                resultPre.textContent = formattedJson;
+            } catch (error) {
+                resultPre.textContent = `Error: ${error.message}\nPastikan API berjalan dengan benar.`;
+                console.error('Error fetching data:', error);
+            }
+        });
+    </script>
+</body>
+</html>
